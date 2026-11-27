@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nazimul AI (Prompt &amp; idea)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#07080D',
+              900: '#0E1118',
+              800: '#161B26',
+              700: '#222A3A',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar hiding for horizontal category pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth gradient text & multi-accent borders */
+    .brand-gradient-text {
+      background: linear-gradient(120deg, #090D16 0%, #2563EB 32%, #7C3AED 68%, #059669 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .dark .brand-gradient-text {
+      background: linear-gradient(120deg, #FFFFFF 0%, #60A5FA 35%, #C084FC 70%, #34D399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .multi-gradient-bg {
+      background: linear-gradient(135deg, #2563EB 0%, #7C3AED 55%, #10B981 100%);
+    }
+  </style>
+  <script>
+    // Apply saved theme immediately before render (Light by default)
+    (function () {
+      const savedTheme = localStorage.getItem('nazimul_ai_theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 antialiased selection:bg-purple-600 selection:text-white transition-colors duration-200">
+
+  <!-- Sticky Top Control Bar -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-obsidian-950/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-obsidian-700/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
+        
+        <!-- Compact Brand Badge in Nav -->
+        <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl multi-gradient-bg flex items-center justify-center text-white font-display font-black text-lg shadow-md shadow-purple-600/20 group-hover:scale-105 transition-transform">
+            N
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display font-extrabold text-sm sm:text-base tracking-tight text-slate-950 dark:text-white leading-none">
+              Nazimul AI
+            </span>
+            <span class="text-[10px] sm:text-xs font-semibold text-purple-600 dark:text-purple-400 leading-tight">
+              (Prompt &amp; idea)
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Search Bar -->
+        <div class="hidden md:flex flex-1 max-w-md mx-4">
+          <div class="relative w-full">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+            </svg>
+            <input
+              id="desktopSearchInput"
+              type="text"
+              placeholder="Search prompts, Gemini, Sora, Suno, styles..."
+              oninput="handleSearch(this.value)"
+              class="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
+            />
+            <button id="clearSearchDesktop" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white p-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Action Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <!-- Mobile Search Toggle Button -->
+          <button
+            onclick="toggleMobileSearch()"
+            aria-label="Search prompts"
+            class="md:hidden w-10 h-10 rounded-xl flex items-center justify-center bg-slate-100 dark:bg-obsidian-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-obsidian-700 active:scale-95 transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+            </svg>
+          </button>
+
+          <!-- Light / Dark Mode Toggle -->
+          <button
+            id="themeToggleBtn"
+            onclick="toggleTheme()"
+            title="Toggle Light / Dark Mode"
+            class="h-10 px-2.5 sm:px-3 rounded-xl flex items-center gap-1.5 bg-slate-100 dark:bg-obsidian-800 border border-slate-200/80 dark:border-obsidian-700 text-slate-800 dark:text-slate-100 hover:border-blue-500 dark:hover:border-purple-500 active:scale-95 transition text-xs font-semibold"
+          >
+            <!-- Sun Icon (shown in Dark Mode) -->
+            <svg id="sunIcon" class="w-4 h-4 text-emerald-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <!-- Moon Icon (shown in Light Mode) -->
+            <svg id="moonIcon" class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+            <span id="themeLabel" class="hidden sm:inline">Light</span>
+          </button>
+
+          <!-- Admin Login / Logout Button -->
+          <button
+            id="adminModeBtn"
+            onclick="handleAdminAuthClick()"
+            class="h-10 px-2.5 sm:px-3.5 rounded-xl flex items-center gap-1.5 bg-slate-900 dark:bg-obsidian-800 text-white border border-slate-800 dark:border-obsidian-700 hover:bg-slate-800 active:scale-95 transition text-xs font-semibold"
+          >
+            <span id="adminDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="adminBtnText">Admin Login</span>
+          </button>
+
+          <!-- Primary "+ Send Prompt" Button (Hidden until logged in with Nazimul@123) -->
+          <button
+            id="newPromptBtn"
+            onclick="openCreateModal()"
+            class="hidden h-10 px-3 sm:px-4 rounded-xl multi-gradient-bg text-white font-semibold text-xs sm:text-sm items-center gap-1.5 shadow-md shadow-blue-600/25 hover:opacity-95 active:scale-95 transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>Send Prompt</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Mobile Search Drawer -->
+      <div id="mobileSearchDrawer" class="hidden md:hidden pb-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+          </svg>
+          <input
+            id="mobileSearchInput"
+            type="text"
+            placeholder="Search prompts, tools, ideas..."
+            oninput="handleSearch(this.value)"
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600"
+          />
+          <button onclick="clearSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600">Clear</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BIG TOP HERO BRANDING: "Nazimul AI" + "(Prompt & idea)" -->
+  <section class="relative overflow-hidden border-b border-slate-200/80 dark:border-obsidian-800 bg-white dark:bg-obsidian-900/60">
+    <!-- Subtle Multi-Color Ambient Glows (Blue, Purple, Green, Black) -->
+    <div class="pointer-events-none absolute -top-24 left-1/4 w-72 h-72 rounded-full bg-blue-500/10 dark:bg-blue-600/15 blur-3xl"></div>
+    <div class="pointer-events-none absolute -top-20 right-1/4 w-72 h-72 rounded-full bg-purple-500/10 dark:bg-purple-600/15 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 left-1/2 -translate-x-1/2 w-80 h-60 rounded-full bg-emerald-500/10 dark:bg-emerald-500/10 blur-3xl"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-6 sm:pt-10 sm:pb-9 text-center relative z-10">
+      <!-- Top Pill Badge -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-950 text-white dark:bg-obsidian-800 dark:border dark:border-obsidian-700 text-[11px] sm:text-xs font-semibold tracking-wide mb-3 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+        <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>OFFICIAL CREATOR PROMPT FEED</span>
+      </div>
+
+      <!-- OVERSIZED MAIN BRAND TITLE -->
+      <h1 class="font-display font-black tracking-tight text-4xl sm:text-6xl md:text-7xl lg:text-8xl leading-[1.03] brand-gradient-text select-none">
+        Nazimul AI
+      </h1>
+
+      <!-- SUBTITLE "(Prompt & idea)" -->
+      <div class="mt-2 sm:mt-3 flex flex-wrap items-center justify-center gap-2">
+        <span class="inline-block px-4 py-1 sm:px-5 sm:py-1.5 rounded-2xl text-base sm:text-xl md:text-2xl font-display font-extrabold bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-emerald-600/10 dark:from-blue-500/20 dark:via-purple-500/20 dark:to-emerald-500/20 text-slate-900 dark:text-white border border-purple-500/25">
+          (Prompt &amp; idea)
+        </span>
+      </div>
+
+      <p class="mt-3 sm:mt-4 max-w-2xl mx-auto text-xs sm:text-sm md:text-base text-slate-600 dark:text-slate-300 font-medium">
+        Curated AI prompts &amp; visual thumbnails for <strong class="text-blue-600 dark:text-blue-400">Gemini</strong>, <strong class="text-emerald-600 dark:text-emerald-400">ChatGPT</strong>, <strong class="text-purple-600 dark:text-purple-400">Higgsfield</strong>, <strong class="text-slate-950 dark:text-white">Sora</strong>, <strong class="text-purple-600 dark:text-purple-400">Suno</strong>, <strong class="text-blue-600 dark:text-blue-400">Seedance</strong> &amp; next-gen creators.
+      </p>
+
+      <!-- Admin Control Strip (Only visible after logging in with password) -->
+      <div id="adminControlStrip" class="hidden mt-5 flex-wrap items-center justify-center gap-2 p-2 rounded-2xl bg-slate-100/90 dark:bg-obsidian-800/90 border border-slate-200 dark:border-obsidian-700 text-xs">
+        <span class="px-2.5 py-1 rounded-lg bg-slate-950 text-white font-semibold flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Admin Unlocked
+        </span>
+        <button onclick="openCreateModal()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">
+          + Post Prompt &amp; Thumbnail
+        </button>
+        <button onclick="openBackupModal()" class="px-3 py-1.5 rounded-lg bg-white dark:bg-obsidian-900 hover:bg-slate-50 dark:hover:bg-obsidian-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-obsidian-700 font-semibold transition">
+          Backup / Restore
+        </button>
+        <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg bg-rose-600/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600/20 font-semibold transition">
+          Lock Admin
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter Bar: Media Type + AI Platform Pills (Free for all users without password) -->
+  <section class="sticky top-14 sm:top-16 z-30 bg-slate-50/95 dark:bg-obsidian-950/95 backdrop-blur-md border-b border-slate-200/70 dark:border-obsidian-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 space-y-2">
+      
+      <!-- Row 1: Category Tabs + Counter -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button onclick="setCategoryFilter('All')" data-cat="All" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 bg-slate-950 text-white dark:bg-white dark:text-slate-950">
+            All Feed
+          </button>
+          <button onclick="setCategoryFilter('Image')" data-cat="Image" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 bg-white dark:bg-obsidian-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-obsidian-700 hover:border-blue-500">
+            ??? Image
+          </button>
+          <button onclick="setCategoryFilter('Video')" data-cat="Video" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 bg-white dark:bg-obsidian-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-obsidian-700 hover:border-purple-500">
+            ?? Video
+          </button>
+          <button onclick="setCategoryFilter('Audio & Music')" data-cat="Audio & Music" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 bg-white dark:bg-obsidian-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-obsidian-700 hover:border-emerald-500">
+            ?? Music &amp; Sound
+          </button>
+        </div>
+
+        <span id="feedCountBadge" class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">
+          0 Prompts
+        </span>
+      </div>
+
+      <!-- Row 2: AI Tools Horizontal Filter Pills -->
+      <div id="toolFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Prompt Gallery Grid -->
+  <!-- Mobile: 2 columns (grid-cols-2) | Tablet: 3 columns (md:grid-cols-3) | Desktop: 4 columns (lg:grid-cols-4) -->
+  <main class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-5 sm:py-8">
+    <div id="promptGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
+      <!-- Cards injected here -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 px-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl multi-gradient-bg flex items-center justify-center text-white text-2xl font-bold mb-4 shadow-lg">
+        ?
+      </div>
+      <h3 class="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-white">No prompts match this filter</h3>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+        Try switching AI platforms or clearing your search query.
+      </p>
+      <button onclick="resetAllFilters()" class="mt-4 px-5 py-2.5 rounded-xl bg-slate-950 dark:bg-white text-white dark:text-slate-950 text-xs sm:text-sm font-bold hover:opacity-90 transition">
+        Show All Prompts
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-obsidian-800 bg-white dark:bg-obsidian-900/50 py-8 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <div class="font-display font-black text-lg brand-gradient-text">Nazimul AI (Prompt &amp; idea)</div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Free Public Prompt Feed • Admin Protected
+        </p>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-semibold">
+        <span class="px-2.5 py-1 rounded-lg bg-blue-600/10 text-blue-600 dark:text-blue-400">Blue</span>
+        <span class="px-2.5 py-1 rounded-lg bg-purple-600/10 text-purple-600 dark:text-purple-400">Purple</span>
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-600/10 text-emerald-600 dark:text-emerald-400">Green</span>
+        <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white dark:bg-obsidian-800">Black</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 0: Admin Password Login Modal (Password: Nazimul@123) -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm">
+    <div class="bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-obsidian-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl multi-gradient-bg flex items-center justify-center text-white font-display font-black text-sm">
+            N
+          </div>
+          <div>
+            <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-950 dark:text-white leading-tight">
+              Admin Login
+            </h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Nazimul AI Creator Access</p>
+          </div>
+        </div>
+        <button onclick="closeLoginModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200">
+          ?
+        </button>
+      </div>
+
+      <form onsubmit="submitAdminLogin(event)" class="mt-4 space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Enter Admin Password</label>
+          <div class="relative">
+            <input
+              id="adminPasswordInput"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="•••••••••••"
+              class="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-600"
+            />
+            <button
+              type="button"
+              onclick="togglePasswordVisibility()"
+              id="togglePwdBtn"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              Show
+            </button>
+          </div>
+          <p id="loginErrorMsg" class="hidden mt-1.5 text-xs font-semibold text-rose-600">
+            Incorrect password. Only Admin can unlock posting tools.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-obsidian-800 text-slate-800 dark:text-slate-200 text-xs font-bold">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl multi-gradient-bg text-white text-xs sm:text-sm font-bold shadow-md shadow-purple-600/25 hover:opacity-95 transition">
+            Unlock Admin
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 1: Full Prompt Details & Quick Copy Modal (Public Access) -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm">
+    <div class="bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="relative">
+        <img id="detailImg" src="" alt="Prompt preview" class="w-full h-56 sm:h-80 object-cover bg-slate-200 dark:bg-obsidian-800" />
+        <button onclick="closeDetailModal()" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-950/75 text-white flex items-center justify-center hover:bg-slate-950 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <div id="detailBadges" class="absolute bottom-3 left-3 flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="detailTitle" class="font-display font-extrabold text-lg sm:text-2xl text-slate-950 dark:text-white"></h2>
+            <p id="detailMeta" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+          </div>
+        </div>
+
+        <!-- Prompt Box -->
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Prompt Text</span>
+            <button id="detailCopyBtn" onclick="copyDetailPrompt()" class="px-3 py-1 rounded-lg multi-gradient-bg text-white text-xs font-bold shadow-sm active:scale-95 transition">
+              Copy Prompt
+            </button>
+          </div>
+          <p id="detailPromptText" class="text-xs sm:text-sm text-slate-800 dark:text-slate-100 whitespace-pre-wrap leading-relaxed font-medium select-all"></p>
+        </div>
+
+        <!-- Creator Idea / Notes -->
+        <div id="detailNotesWrap" class="hidden p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block mb-1">Nazimul's Tip &amp; Idea</span>
+          <p id="detailNotesText" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200"></p>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <div id="detailAdminActions" class="flex items-center gap-2"></div>
+          <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-obsidian-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold hover:opacity-90">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Admin Create / Edit Prompt Modal (Requires Admin Login) -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm">
+    <div class="bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl p-4 sm:p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-obsidian-800">
+        <div>
+          <h2 id="editorModalTitle" class="font-display font-extrabold text-lg sm:text-xl text-slate-950 dark:text-white">
+            Send Prompt to Feed
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Logged in as Nazimul AI Admin</p>
+        </div>
+        <button onclick="closeEditorModal()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="promptForm" onsubmit="savePromptPost(event)" class="mt-4 space-y-3.5">
+        <input type="hidden" id="editPostId" />
+
+        <!-- Title -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Prompt Title *</label>
+          <input id="postTitle" type="text" required placeholder="e.g. Cyberpunk Rainy Tokyo Cinema Shot" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+
+        <!-- AI Tool & Media Category -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">AI Creator Tool *</label>
+            <select id="postTool" onchange="toggleCustomToolInput()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600">
+              <option value="Gemini">Gemini (Imagen / Veo)</option>
+              <option value="ChatGPT">ChatGPT (GPT-4o Image)</option>
+              <option value="Higgsfield">Higgsfield AI</option>
+              <option value="Sora">Sora (OpenAI Video)</option>
+              <option value="Suno">Suno (AI Music)</option>
+              <option value="Seedance">Seedance (ByteDance Video)</option>
+              <option value="Midjourney">Midjourney</option>
+              <option value="Runway">Runway Gen-3 / Gen-4</option>
+              <option value="Kling">Kling AI</option>
+              <option value="ElevenLabs">ElevenLabs Sound/Voice</option>
+              <option value="Custom">+ Other AI Tool...</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Feed Category *</label>
+            <select id="postCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="Image">Image Prompt</option>
+              <option value="Video">Video Prompt</option>
+              <option value="Audio & Music">Music &amp; Sound Prompt</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Custom Tool Name (if Custom selected) -->
+        <div id="customToolWrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Custom AI Tool Name *</label>
+          <input id="postCustomTool" type="text" placeholder="e.g. Udio, Ideogram, Luma Dream Machine" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-sm" />
+        </div>
+
+        <!-- Thumbnail Upload OR URL -->
+        <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-obsidian-800/80 border border-slate-200 dark:border-obsidian-700 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Thumbnail Image (Upload or URL)</label>
+            <label class="cursor-pointer px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
+              Upload Photo
+              <input id="postFileUpload" type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
+            </label>
+          </div>
+          <input id="postThumbUrl" type="text" placeholder="Paste thumbnail image URL or upload from device..." oninput="previewThumbnailUrl(this.value)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 text-xs" />
+          <div id="thumbPreviewBox" class="hidden relative rounded-xl overflow-hidden h-32 bg-slate-200 dark:bg-obsidian-900">
+            <img id="thumbPreviewImg" src="" alt="Thumbnail preview" class="w-full h-full object-cover" />
+            <button type="button" onclick="clearThumbnail()" class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-slate-950/80 text-white text-[10px] font-bold">Remove</button>
+          </div>
+        </div>
+
+        <!-- Prompt Text -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Full AI Prompt *</label>
+          <textarea id="postPromptText" rows="4" required placeholder="Write the exact prompt users will copy and paste into Gemini, Sora, Suno, Higgsfield..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600"></textarea>
+        </div>
+
+        <!-- Creator Idea / Settings Note -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Idea / Aspect Ratio / Style Note (Optional)</label>
+          <input id="postNotes" type="text" placeholder="e.g. Use 16:9 ratio, camera pan left, 120 BPM synthwave" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-obsidian-700 text-xs sm:text-sm" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditorModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-obsidian-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl multi-gradient-bg text-white text-xs sm:text-sm font-bold shadow-lg shadow-purple-600/25 hover:opacity-95 transition">
+            Publish to Feed
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Admin Backup & Export/Import Modal (Requires Admin Login) -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm">
+    <div class="bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-obsidian-700 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg text-slate-950 dark:text-white">Admin Backup &amp; Restore</h3>
+        <button onclick="closeBackupModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-obsidian-800 flex items-center justify-center">?</button>
+      </div>
+
+      <p class="text-xs text-slate-600 dark:text-slate-300">
+        Your prompts are stored locally in this browser. Export a JSON backup anytime or restore previous prompts.
+      </p>
+
+      <!-- Export / Import -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="exportPromptsJson()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+          ? Export JSON
+        </button>
+        <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold text-center transition">
+          ? Import JSON
+          <input type="file" accept=".json" onchange="importPromptsJson(event)" class="hidden" />
+        </label>
+      </div>
+
+      <div class="pt-2 border-t border-slate-200 dark:border-obsidian-800 flex justify-between items-center">
+        <button onclick="restoreDefaultPrompts()" class="text-xs font-semibold text-rose-600 hover:underline">
+          Reset Starter Prompts
+        </button>
+        <button onclick="closeBackupModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-obsidian-800 text-xs font-bold">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
+    <div id="toastMsg" class="px-4 py-2.5 rounded-2xl bg-slate-950 dark:bg-white text-white dark:text-slate-950 text-xs sm:text-sm font-bold shadow-xl border border-purple-500/40">
+      Copied to clipboard!
+    </div>
+  </div>
+
+  <script>
+    // Admin Password & Storage Keys
+    const ADMIN_PASSWORD = 'Nazimul@123';
+    const STORAGE_KEY = 'nazimul_ai_prompts_v1';
+    const ADMIN_SESSION_KEY = 'nazimul_ai_admin_logged_in_v1';
+
+    // Tool Badge Color Styles (Blue, Purple, Green, Black multi-accent theme)
+    const TOOL_STYLES = {
+      'Gemini': 'bg-blue-600 text-white',
+      'ChatGPT': 'bg-emerald-600 text-white',
+      'Higgsfield': 'bg-purple-600 text-white',
+      'Sora': 'bg-slate-950 text-white dark:bg-white dark:text-slate-950',
+      'Suno': 'bg-gradient-to-r from-purple-600 to-blue-600 text-white',
+      'Seedance': 'bg-gradient-to-r from-blue-600 to-emerald-600 text-white',
+      'Midjourney': 'bg-indigo-700 text-white',
+      'Runway': 'bg-emerald-700 text-white',
+      'Kling': 'bg-blue-800 text-white',
+      'ElevenLabs': 'bg-purple-800 text-white',
+    };
+
+    // Starter Feed Prompts showcasing Gemini, ChatGPT, Higgsfield, Sora, Suno, Seedance
+    const STARTER_PROMPTS = [
+      {
+        id: 'p1',
+        title: 'Neon Cyber-Rain Portrait in Tokyo',
+        tool: 'Gemini',
+        category: 'Image',
+        thumbnail: 'https://images.unsplash.com/photo-1515630278258-407f66498911?auto=format&fit=crop&w=800&q=80',
+        prompt: 'Ultra-realistic 8K cinematic portrait of a futuristic traveler standing under a transparent umbrella in Shibuya at midnight, vibrant blue and purple neon reflections on wet asphalt, shallow depth of field, 85mm f/1.2 lens, volumetric mist, photorealistic skin texture.',
+        notes: 'Best with Gemini Imagen 3 • Aspect Ratio 4:5',
+        createdAt: '2026-11-27'
+      },
+      {
+        id: 'p2',
+        title: 'Bullet-Time FPV Drone Temple Chase',
+        tool: 'Higgsfield',
+        category: 'Video',
+        thumbnail: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80',
+        prompt: 'Dynamic Higgsfield camera control: High-speed FPV drone dive through ancient moss-covered stone arches at golden hour, sudden crash-zoom into floating glowing emerald dust particles, dramatic lens flare, 60fps cinematic motion blur.',
+        notes: 'Select Higgsfield "Crash Zoom + Bullet Time" preset',
+        createdAt: '2026-11-27'
+      },
+      {
+        id: 'p3',
+        title: 'Liquid Glass Floating Islands',
+        tool: 'Sora',
+        category: 'Video',
+        thumbnail: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=800&q=80',
+        prompt: 'A continuous single-take aerial tracking shot gliding over translucent sapphire and emerald crystal islands suspended above bioluminescent clouds, waterfalls cascading into zero gravity, iridescent light refractions, IMAX 70mm film grain.',
+        notes: 'Sora 1080p • 10s smooth camera glide',
+        createdAt: '2026-11-26'
+      },
+      {
+        id: 'p4',
+        title: 'Midnight Phonk x Sitars Bass Anthem',
+        tool: 'Suno',
+        category: 'Audio & Music',
+        thumbnail: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80',
+        prompt: '[Genre: Cyberpunk Indian Fusion, Dark Phonk, Trap] [Tempo: 132 BPM] [Instruments: Heavy distorted 808 sub-bass, electric sitar riff, crisp tabla percussion, atmospheric synth pads] [Mood: Energetic, hypnotic, futuristic night drive, instrumental drop]',
+        notes: 'Paste into Suno Custom Mode Style & Lyrics box',
+        createdAt: '2026-11-26'
+      },
+      {
+        id: 'p5',
+        title: 'Zero-Gravity Samurai Choreographed Duel',
+        tool: 'Seedance',
+        category: 'Video',
+        thumbnail: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=80',
+        prompt: 'Fluid multi-subject action choreography: Two armored cyber-samurai executing synchronized acrobatic leaps across floating obsidian monoliths, glowing blue and violet energy blades clashing with sparks, smooth 360-degree orbit camera.',
+        notes: 'Seedance Pro • High motion consistency mode',
+        createdAt: '2026-11-25'
+      },
+      {
+        id: 'p6',
+        title: 'Isometric 3D AI Studio Desk Diorama',
+        tool: 'ChatGPT',
+        category: 'Image',
+        thumbnail: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
+        prompt: 'Cute ultra-detailed 3D isometric cutaway room of a futuristic AI creator studio, glowing blue and emerald dual monitors, miniature holographic synthesizer, matte black acoustic walls, soft Octane render studio lighting, clay and glass textures.',
+        notes: 'Great for social thumbnails & creator avatars',
+        createdAt: '2026-11-25'
+      },
+      {
+        id: 'p7',
+        title: 'Bioluminescent Rainforest Symphony',
+        tool: 'Suno',
+        category: 'Audio & Music',
+        thumbnail: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=800&q=80',
+        prompt: '[Ambient Electronic, Organic Downtempo, 95 BPM] Deep warm analog synth swells layered with gentle rainstick textures, crystalline marimba arpeggios, lush sub-bass pulse, serene and inspiring cinematic soundtrack.',
+        notes: 'Ideal background score for AI video reels',
+        createdAt: '2026-11-24'
+      },
+      {
+        id: 'p8',
+        title: 'Obsidian & Emerald Supercar Concept',
+        tool: 'Gemini',
+        category: 'Image',
+        thumbnail: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80',
+        prompt: 'Commercial automotive photography of a matte obsidian black hypercar with glowing emerald green LED light strips parked inside a minimalist concrete brutalist gallery, dramatic overhead softbox reflections, 35mm wide angle.',
+        notes: 'Use high-contrast lighting keywords',
+        createdAt: '2026-11-24'
+      }
+    ];
+
+    // App State (isAdmin is false by default so all regular users browse freely without any password)
+    let prompts = [];
+    let activeCategory = 'All';
+    let activeTool = 'All';
+    let searchQuery = '';
+    let isAdmin = false;
+    let activeDetailPost = null;
+
+    // Initialize App
+    function initApp() {
+      loadPrompts();
+      loadAdminState();
+      updateThemeUI();
+      renderToolFilterBar();
+      renderPromptGrid();
+    }
+
+    function loadPrompts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          prompts = JSON.parse(raw);
+        } else {
+          prompts = [...STARTER_PROMPTS];
+          savePromptsToStorage();
+        }
+      } catch (e) {
+        prompts = [...STARTER_PROMPTS];
+      }
+    }
+
+    function savePromptsToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prompts));
+    }
+
+    function loadAdminState() {
+      // Only unlocked if explicitly authenticated with Nazimul@123
+      isAdmin = localStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+      updateAdminUI();
+    }
+
+    // Theme Management (Light by default, remembers preference, no password needed)
+    function toggleTheme() {
+      const html = document.documentElement;
+      const willBeDark = !html.classList.contains('dark');
+      html.classList.toggle('dark', willBeDark);
+      localStorage.setItem('nazimul_ai_theme', willBeDark ? 'dark' : 'light');
+      updateThemeUI();
+    }
+
+    function updateThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+      document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+      document.getElementById('themeLabel').textContent = isDark ? 'Dark' : 'Light';
+    }
+
+    // Admin Authentication (Password: Nazimul@123)
+    function handleAdminAuthClick() {
+      if (isAdmin) {
+        logoutAdmin();
+      } else {
+        openLoginModal();
+      }
+    }
+
+    function openLoginModal() {
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('adminPasswordInput').type = 'password';
+      document.getElementById('togglePwdBtn').textContent = 'Show';
+      document.getElementById('loginErrorMsg').classList.add('hidden');
+      const modal = document.getElementById('loginModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('adminPasswordInput').focus(), 50);
+    }
+
+    function closeLoginModal() {
+      const modal = document.getElementById('loginModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('adminPasswordInput');
+      const btn = document.getElementById('togglePwdBtn');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function submitAdminLogin(event) {
+      event.preventDefault();
+      const entered = document.getElementById('adminPasswordInput').value;
+      if (entered === ADMIN_PASSWORD) {
+        isAdmin = true;
+        localStorage.setItem(ADMIN_SESSION_KEY, 'true');
+        closeLoginModal();
+        updateAdminUI();
+        renderPromptGrid();
+        showToast('Welcome Admin! Posting & editing unlocked.');
+      } else {
+        document.getElementById('loginErrorMsg').classList.remove('hidden');
+        document.getElementById('adminPasswordInput').focus();
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      updateAdminUI();
+      renderPromptGrid();
+      showToast('Admin locked • Public feed active');
+    }
+
+    function updateAdminUI() {
+      const newBtn = document.getElementById('newPromptBtn');
+      const strip = document.getElementById('adminControlStrip');
+      const btnText = document.getElementById('adminBtnText');
+      const dot = document.getElementById('adminDot');
+
+      if (isAdmin) {
+        newBtn.classList.remove('hidden');
+        newBtn.classList.add('flex');
+        strip.classList.remove('hidden');
+        strip.classList.add('inline-flex');
+        btnText.textContent = 'Logout';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      } else {
+        newBtn.classList.add('hidden');
+        newBtn.classList.remove('flex');
+        strip.classList.add('hidden');
+        strip.classList.remove('inline-flex');
+        btnText.textContent = 'Admin Login';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+      }
+    }
+
+    // Filters & Search (Public access without password)
+    function setCategoryFilter(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const isMatch = btn.dataset.cat === cat;
+        if (isMatch) {
+          btn.className = 'cat-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 bg-slate-950 text-white dark:bg-white dark:text-slate-950 shadow-sm';
+        } else {
+          btn.className = 'cat-pill px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition shrink-0 bg-white dark:bg-obsidian-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-obsidian-700 hover:border-blue-500';
+        }
+      });
+      renderPromptGrid();
+    }
+
+    function setToolFilter(tool) {
+      activeTool = tool;
+      renderToolFilterBar();
+      renderPromptGrid();
+    }
+
+    function renderToolFilterBar() {
+      const baseTools = ['All', 'Gemini', 'ChatGPT', 'Higgsfield', 'Sora', 'Suno', 'Seedance', 'Midjourney', 'Runway', 'Kling', 'ElevenLabs'];
+      const dynamicTools = prompts.map(p => p.tool).filter(t => !baseTools.includes(t));
+      const allTools = [...new Set([...baseTools, ...dynamicTools])];
+
+      const bar = document.getElementById('toolFilterBar');
+      bar.innerHTML = allTools.map(tool => {
+        const active = activeTool === tool;
+        const activeClass = 'multi-gradient-bg text-white font-bold shadow-sm border-transparent';
+        const idleClass = 'bg-white dark:bg-obsidian-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-obsidian-700 hover:border-purple-500 font-semibold';
+        return `
+          <button
+            onclick="setToolFilter('${escapeHtml(tool)}')"
+            class="px-3 py-1 rounded-full text-[11px] sm:text-xs border transition shrink-0 ${active ? activeClass : idleClass}"
+          >
+            ${tool === 'All' ? 'All AI Tools' : escapeHtml(tool)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      document.getElementById('desktopSearchInput').value = val;
+      document.getElementById('mobileSearchInput').value = val;
+      document.getElementById('clearSearchDesktop').classList.toggle('hidden', !val);
+      renderPromptGrid();
+    }
+
+    function clearSearch() {
+      handleSearch('');
+    }
+
+    function toggleMobileSearch() {
+      const drawer = document.getElementById('mobileSearchDrawer');
+      drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden')) {
+        document.getElementById('mobileSearchInput').focus();
+      }
+    }
+
+    function resetAllFilters() {
+      activeCategory = 'All';
+      activeTool = 'All';
+      clearSearch();
+      setCategoryFilter('All');
+      renderToolFilterBar();
+      renderPromptGrid();
+    }
+
+    // Render Gallery Grid
+    function renderPromptGrid() {
+      const grid = document.getElementById('promptGrid');
+      const emptyState = document.getElementById('emptyState');
+
+      const filtered = prompts.filter(item => {
+        const matchCat = activeCategory === 'All' || item.category === activeCategory;
+        const matchTool = activeTool === 'All' || item.tool.toLowerCase() === activeTool.toLowerCase();
+        const matchQuery = !searchQuery ||
+          item.title.toLowerCase().includes(searchQuery) ||
+          item.prompt.toLowerCase().includes(searchQuery) ||
+          item.tool.toLowerCase().includes(searchQuery) ||
+          (item.notes && item.notes.toLowerCase().includes(searchQuery));
+        return matchCat && matchTool && matchQuery;
+      });
+
+      document.getElementById('feedCountBadge').textContent = `${filtered.length} Prompt${filtered.length === 1 ? '' : 's'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(item => {
+        const badgeStyle = TOOL_STYLES[item.tool] || 'bg-purple-600 text-white';
+        const fallbackThumb = getFallbackSvg(item.tool, item.category);
+        const thumbSrc = item.thumbnail && item.thumbnail.trim() ? item.thumbnail : fallbackThumb;
+
+        return `
+          <article class="group bg-white dark:bg-obsidian-900 rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-obsidian-700/90 overflow-hidden shadow-sm hover:shadow-xl hover:shadow-purple-600/10 hover:-translate-y-0.5 transition-all duration-200 flex flex-col">
+            
+            <!-- Thumbnail Image -->
+            <div onclick="openDetailModal('${item.id}')" class="relative aspect-[4/3] w-full overflow-hidden bg-slate-200 dark:bg-obsidian-800 cursor-pointer">
+              <img
+                src="${escapeHtml(thumbSrc)}"
+                alt="${escapeHtml(item.title)}"
+                onerror="this.onerror=null;this.src='${fallbackThumb}';"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
+              
+              <!-- AI Tool Badge -->
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-extrabold tracking-wide shadow-md ${badgeStyle}">
+                ${escapeHtml(item.tool)}
+              </span>
+
+              <!-- Category Tag -->
+              <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-slate-950/75 backdrop-blur-md text-white text-[10px] font-semibold">
+                ${escapeHtml(item.category)}
+              </span>
+
+              <!-- Admin Quick Edit/Delete Overlay (Only shown when logged in as Admin) -->
+              ${isAdmin ? `
+                <div onclick="event.stopPropagation()" class="absolute top-2 right-2 flex items-center gap-1">
+                  <button onclick="openEditModal('${item.id}')" title="Edit Prompt" class="w-7 h-7 rounded-lg bg-slate-950/80 hover:bg-blue-600 text-white flex items-center justify-center text-xs transition">
+                    ?
+                  </button>
+                  <button onclick="deletePrompt('${item.id}')" title="Delete Prompt" class="w-7 h-7 rounded-lg bg-slate-950/80 hover:bg-rose-600 text-white flex items-center justify-center text-xs transition">
+                    ?
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
+              <div onclick="openDetailModal('${item.id}')" class="cursor-pointer">
+                <h2 class="font-display font-bold text-xs sm:text-base text-slate-950 dark:text-white line-clamp-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
+                  ${escapeHtml(item.title)}
+                </h2>
+                <p class="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
+                  ${escapeHtml(item.prompt)}
+                </p>
+              </div>
+
+              <!-- Touch-Friendly Action Buttons (Public Copy & View without password) -->
+              <div class="pt-1.5 border-t border-slate-100 dark:border-obsidian-800 flex items-center gap-1.5">
+                <button
+                  onclick="copyPromptById('${item.id}', this)"
+                  class="flex-1 py-2 px-2.5 rounded-xl multi-gradient-bg text-white font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+                <button
+                  onclick="openDetailModal('${item.id}')"
+                  class="py-2 px-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-obsidian-700 text-slate-800 dark:text-slate-200 font-bold text-[11px] sm:text-xs transition"
+                >
+                  View
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Copy Prompt Helper
+    function copyPromptById(id, btnEl) {
+      const item = prompts.find(p => p.id === id);
+      if (!item) return;
+      navigator.clipboard.writeText(item.prompt).then(() => {
+        showToast(`Copied ${item.tool} prompt!`);
+        if (btnEl) {
+          const orig = btnEl.innerHTML;
+          btnEl.innerHTML = '? Copied!';
+          setTimeout(() => { btnEl.innerHTML = orig; }, 1400);
+        }
+      });
+    }
+
+    // Detail Modal (Public Access)
+    function openDetailModal(id) {
+      const item = prompts.find(p => p.id === id);
+      if (!item) return;
+      activeDetailPost = item;
+
+      const fallbackThumb = getFallbackSvg(item.tool, item.category);
+      const img = document.getElementById('detailImg');
+      img.src = item.thumbnail && item.thumbnail.trim() ? item.thumbnail : fallbackThumb;
+      img.onerror = () => { img.src = fallbackThumb; };
+
+      const badgeStyle = TOOL_STYLES[item.tool] || 'bg-purple-600 text-white';
+      document.getElementById('detailBadges').innerHTML = `
+        <span class="px-3 py-1 rounded-xl text-xs font-extrabold shadow ${badgeStyle}">${escapeHtml(item.tool)}</span>
+        <span class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-950/80 text-white">${escapeHtml(item.category)}</span>
+      `;
+
+      document.getElementById('detailTitle').textContent = item.title;
+      document.getElementById('detailMeta').textContent = `Posted by Nazimul AI • ${item.createdAt || 'Featured'}`;
+      document.getElementById('detailPromptText').textContent = item.prompt;
+
+      const notesWrap = document.getElementById('detailNotesWrap');
+      if (item.notes && item.notes.trim()) {
+        notesWrap.classList.remove('hidden');
+        document.getElementById('detailNotesText').textContent = item.notes;
+      } else {
+        notesWrap.classList.add('hidden');
+      }
+
+      const adminActions = document.getElementById('detailAdminActions');
+      if (isAdmin) {
+        adminActions.innerHTML = `
+          <button onclick="closeDetailModal(); openEditModal('${item.id}')" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Edit</button>
+          <button onclick="closeDetailModal(); deletePrompt('${item.id}')" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Delete</button>
+        `;
+      } else {
+        adminActions.innerHTML = '';
+      }
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyDetailPrompt() {
+      if (!activeDetailPost) return;
+      navigator.clipboard.writeText(activeDetailPost.prompt).then(() => {
+        showToast('Full prompt copied!');
+      });
+    }
+
+    // Admin Editor Modal (Protected by isAdmin check)
+    function openCreateModal() {
+      if (!isAdmin) {
+        openLoginModal();
+        return;
+      }
+      document.getElementById('editorModalTitle').textContent = 'Send Prompt & Thumbnail to Feed';
+      document.getElementById('editPostId').value = '';
+      document.getElementById('promptForm').reset();
+      document.getElementById('customToolWrap').classList.add('hidden');
+      clearThumbnail();
+
+      const modal = document.getElementById('editorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditModal(id) {
+      if (!isAdmin) {
+        openLoginModal();
+        return;
+      }
+      const item = prompts.find(p => p.id === id);
+      if (!item) return;
+
+      document.getElementById('editorModalTitle').textContent = 'Edit Prompt Post';
+      document.getElementById('editPostId').value = item.id;
+      document.getElementById('postTitle').value = item.title;
+      document.getElementById('postCategory').value = item.category;
+      document.getElementById('postPromptText').value = item.prompt;
+      document.getElementById('postNotes').value = item.notes || '';
+      document.getElementById('postThumbUrl').value = item.thumbnail || '';
+
+      const select = document.getElementById('postTool');
+      const standardOptions = Array.from(select.options).map(o => o.value);
+      if (standardOptions.includes(item.tool)) {
+        select.value = item.tool;
+        document.getElementById('customToolWrap').classList.add('hidden');
+      } else {
+        select.value = 'Custom';
+        document.getElementById('customToolWrap').classList.remove('hidden');
+        document.getElementById('postCustomTool').value = item.tool;
+      }
+
+      if (item.thumbnail) {
+        previewThumbnailUrl(item.thumbnail);
+      } else {
+        clearThumbnail();
+      }
+
+      const modal = document.getElementById('editorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditorModal() {
+      const modal = document.getElementById('editorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleCustomToolInput() {
+      const val = document.getElementById('postTool').value;
+      document.getElementById('customToolWrap').classList.toggle('hidden', val !== 'Custom');
+    }
+
+    // Compress & convert uploaded image to Data URL
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('postThumbUrl').value = compressed;
+          previewThumbnailUrl(compressed);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewThumbnailUrl(url) {
+      const box = document.getElementById('thumbPreviewBox');
+      const img = document.getElementById('thumbPreviewImg');
+      if (url && url.trim()) {
+        img.src = url.trim();
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function clearThumbnail() {
+      document.getElementById('postThumbUrl').value = '';
+      document.getElementById('postFileUpload').value = '';
+      document.getElementById('thumbPreviewBox').classList.add('hidden');
+    }
+
+    function savePromptPost(event) {
+      event.preventDefault();
+      if (!isAdmin) return;
+
+      const editId = document.getElementById('editPostId').value;
+      const title = document.getElementById('postTitle').value.trim();
+      const toolSelect = document.getElementById('postTool').value;
+      const customTool = document.getElementById('postCustomTool').value.trim();
+      const tool = toolSelect === 'Custom' ? (customTool || 'AI Tool') : toolSelect;
+      const category = document.getElementById('postCategory').value;
+      const thumbnail = document.getElementById('postThumbUrl').value.trim();
+      const promptText = document.getElementById('postPromptText').value.trim();
+      const notes = document.getElementById('postNotes').value.trim();
+
+      if (editId) {
+        const idx = prompts.findIndex(p => p.id === editId);
+        if (idx !== -1) {
+          prompts[idx] = { ...prompts[idx], title, tool, category, thumbnail, prompt: promptText, notes };
+        }
+        showToast('Prompt updated!');
+      } else {
+        const newPost = {
+          id: 'naz_' + Date.now(),
+          title,
+          tool,
+          category,
+          thumbnail,
+          prompt: promptText,
+          notes,
+          createdAt: new Date().toISOString().split('T')[0]
+        };
+        prompts.unshift(newPost);
+        showToast('Published to Nazimul AI feed!');
+      }
+
+      savePromptsToStorage();
+      renderToolFilterBar();
+      renderPromptGrid();
+      closeEditorModal();
+    }
+
+    function deletePrompt(id) {
+      if (!isAdmin) return;
+      if (!confirm('Delete this prompt from your feed?')) return;
+      prompts = prompts.filter(p => p.id !== id);
+      savePromptsToStorage();
+      renderToolFilterBar();
+      renderPromptGrid();
+      showToast('Prompt removed');
+    }
+
+    // Backup & Restore (Protected by isAdmin check)
+    function openBackupModal() {
+      if (!isAdmin) {
+        openLoginModal();
+        return;
+      }
+      const modal = document.getElementById('backupModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBackupModal() {
+      const modal = document.getElementById('backupModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function exportPromptsJson() {
+      if (!isAdmin) return;
+      const blob = new Blob([JSON.stringify(prompts, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nazimul-ai-prompts-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exported!');
+    }
+
+    function importPromptsJson(event) {
+      if (!isAdmin) return;
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            prompts = imported;
+            savePromptsToStorage();
+            renderToolFilterBar();
+            renderPromptGrid();
+            closeBackupModal();
+            showToast(`Imported ${imported.length} prompts!`);
+          }
+        } catch (err) {
+          showToast('Invalid JSON file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function restoreDefaultPrompts() {
+      if (!isAdmin) return;
+      if (!confirm('Restore original starter prompts?')) return;
+      prompts = [...STARTER_PROMPTS];
+      savePromptsToStorage();
+      renderToolFilterBar();
+      renderPromptGrid();
+      closeBackupModal();
+      showToast('Starter prompts restored');
+    }
+
+    // Styled Fallback SVG Thumbnail (Blue, Purple, Green, Black)
+    function getFallbackSvg(tool, category) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#090D16"/>
+            <stop offset="35%" stop-color="#2563EB"/>
+            <stop offset="70%" stop-color="#7C3AED"/>
+            <stop offset="100%" stop-color="#10B981"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="600" fill="url(#g)"/>
+        <text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="44">${escapeHtml(tool)}</text>
+        <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#E2E8F0" font-family="sans-serif" font-weight="600" font-size="22">Nazimul AI • ${escapeHtml(category)}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // Toast Helper
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Boot
+    initApp();
+  </script>
+</body>
+</html>
